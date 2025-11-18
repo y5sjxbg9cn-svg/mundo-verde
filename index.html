@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MundoVerde - Sistema Simple</title>
+    <meta name="theme-color" content="#2e7d32">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="MundoVerde">
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiTXVuZG9WZXJkZSIsInNob3J0X25hbWUiOiJNdW5kb1ZlcmRlIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNlOGY1ZTkiLCJ0aGVtZV9jb2xvciI6IiMyZTdkMzIiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJyUzRSUzQ3RleHQgeT0nLjllbScgZm9udC1zaXplPSc5MCclM0UlRjAlOUYlOUElOUMlM0MvdGV4dCUzRSUzQy9zdmclM0UiLCJzaXplcyI6IjUxMng1MTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2e7d32; margin-bottom: 20px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+        .stat-card.purple { background: linear-gradient(135deg, #ce93d8 0%, #ba68c8 100%); }
+        .stat-card.blue { background: linear-gradient(135deg, #90caf9 0%, #64b5f6 100%); }
+        .stat-card.green { background: linear-gradient(135deg, #a5d6a7 0%, #81c784 100%); }
+        .stat-value { font-size: 28px; font-weight: bold; margin: 5px 0; }
+        .stat-detail { font-size: 11px; opacity: 0.85; margin-top: 8px; }
+        .tabs {
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tab-list { display: flex; border-bottom: 2px solid #e0e0e0; }
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+        .tab.active {
+            color: #2e7d32;
+            border-bottom: 3px solid #2e7d32;
+            background: #e8f5e9;
+        }
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .form-section {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 10px; }
+        label { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .btn-success { background: #388e3c; color: white; }
+        .btn-success:hover { background: #2e7d32; }
+        .btn-danger { background: #d32f2f; color: white; padding: 8px 12px; font-size: 12px; }
+        .btn-danger:hover { background: #c62828; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        th { background: #f5f5f5; font-weight: 600; }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            margin-bottom: 15px;
+        }
+        .btn-export {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-export:hover {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .btn-export:active {
+            transform: translateY(0);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚜 MundoVerde - Sistema PRO</h1>
+            
+            <div class="stats">
+                <div class="stat-card purple">
+                    <div>👨‍🌾 EMMA - Saldo pendiente</div>
+                    <div class="stat-value" id="stat-emma">$0</div>
+                    <div class="stat-detail">
+                        <div>Pagado: <span id="stat-emma-pagado">$0</span></div>
+                        <div id="stat-emma-detalle"></div>
+                    </div>
+                </div>
+                <div class="stat-card blue">
+                    <div>👨‍🌾 PABLO - Saldo pendiente</div>
+                    <div class="stat-value" id="stat-pablo">$0</div>
+                    <div class="stat-detail">
+                        <div>Pagado: <span id="stat-pablo-pagado">$0</span></div>
+                        <div id="stat-pablo-detalle"></div>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div>Balance Emma-Pablo</div>
+                    <div class="stat-value" id="stat-balance">Equilibrado ✅</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab-list" id="tabs">
+                <button class="tab active" data-tab="trabajo">📝 Registro Trabajo</button>
+                <button class="tab" data-tab="pagos">💳 Pagos Tractoristas</button>
+                <button class="tab" data-tab="resumen-general">📊 Resumen General</button>
+                <button class="tab" data-tab="gastos">💰 Gastos</button>
+                <button class="tab" data-tab="balance">⚖️ Balance Emma-Pablo</button>
+                <button class="tab" data-tab="dashboard">📈 Dashboard</button>
+                <button class="tab" data-tab="config">⚙️ Lotes & Config</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="tab-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let estado = {
+            tractoristas: ['Juan', 'Carlos', 'Miguel'],
+            actividades: [
+                { nombre: 'Volteo', precio: 15000 },
+                { nombre: 'Rastrillado', precio: 12000 },
+                { nombre: 'Rollos', precio: 3000 },
+                { nombre: 'Otra actividad', precio: 0 }
+            ],
+            lotes: [
+                { id: 1, nombre: 'Lote Norte', largo: 500, ancho: 400 }
+            ],
+            trabajos: [],
+            pagosTractoristas: [],
+            gastosGenerales: [],
+            pagosEntreEmmaYPablo: []
+        };
+
+        let tabActual = 'trabajo';
+
+        function guardar() {
+            localStorage.setItem('mundoverde', JSON.stringify(estado));
+            actualizarStats();
+        }
+
+        function cargar() {
+            const datos = localStorage.getItem('mundoverde');
+            if (datos) {
+                const datosGuardados = JSON.parse(datos);
+                
+                // Merge inteligente de actividades: mantener precios personalizados pero asegurar que todas las actividades del código estén presentes
+                const actividadesBase = [
+                    { nombre: 'Volteo', precio: 15000 },
+                    { nombre: 'Rastrillado', precio: 12000 },
+                    { nombre: 'Rollos', precio: 3000 },
+                    { nombre: 'Otra actividad', precio: 0 }
+                ];
+                
+                const actividadesMerged = actividadesBase.map(actBase => {
+                    const actGuardada = datosGuardados.actividades?.find(a => a.nombre === actBase.nombre);
+                    return actGuardada ? actGuardada : actBase;
+                });
+                
+                // Limpiar trabajos con valores NaN
+                const trabajosLimpios = (datosGuardados.trabajos || []).filter(t => {
+                    return !isNaN(t.cantidad) && !isNaN(t.precio) && t.cantidad > 0;
+                });
+                
+                // Cargar el resto de datos normalmente
+                estado = {
+                    ...datosGuardados,
+                    actividades: actividadesMerged,
+                    trabajos: trabajosLimpios
+                };
+            }
+        }
+
+        function formatearNumero(num) {
+            if (isNaN(num) || num === null || num === undefined) {
+                return '0';
+            }
+            return num.toLocaleString('es-AR');
+        }
+
+        function formatearFecha(fecha) {
+            const d = new Date(fecha + 'T00:00:00');
+            return d.toLocaleDateString('es-AR');
+        }
+
+        function calcularHa(largo, ancho) {
+            return ((largo * ancho) / 10000).toFixed(2);
+        }
+
+        function calcularTotales() {
+            const total = estado.trabajos.reduce((s, t) => {
+                const cantidad = isNaN(t.cantidad) ? 0 : t.cantidad;
+                const precio = isNaN(t.precio) ? 0 : t.precio;
+                // Para "Otra actividad", usar precio directamente sin multiplicar
+                const monto = t.actividad === 'Otra actividad' ? precio : (cantidad * precio);
+                return s + monto;
+            }, 0);
+            const emmaPagado = estado.pagosTractoristas.filter(p => p.pagador === 'Emma').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            const pabloPagado = estado.pagosTractoristas.filter(p => p.pagador === 'Pablo').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            
+            return {
+                total,
+                emmaPagado,
+                pabloPagado,
+                emmaDebe: (total / 2) - emmaPagado,
+                pabloDebe: (total / 2) - pabloPagado
+            };
+        }
+
+        function calcularPorTractorista(nombre) {
+            const trabajos = estado.trabajos.filter(t => t.tractorista === nombre);
+            const trabajado = trabajos.reduce((s, t) => {
+                const cantidad = isNaN(t.cantidad) ? 0 : t.cantidad;
+                const precio = isNaN(t.precio) ? 0 : t.precio;
+                // Para "Otra actividad", usar precio directamente sin multiplicar
+                const monto = t.actividad === 'Otra actividad' ? precio : (cantidad * precio);
+                return s + monto;
+            }, 0);
+            const pagos = estado.pagosTractoristas.filter(p => p.tractorista === nombre);
+            const pagado = pagos.reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            const emmaPago = pagos.filter(p => p.pagador === 'Emma').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            const pabloPago = pagos.filter(p => p.pagador === 'Pablo').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            
+            return {
+                trabajado,
+                pagado,
+                pendiente: trabajado - pagado,
+                emmaDebe: (trabajado / 2) - emmaPago,
+                pabloDebe: (trabajado / 2) - pabloPago
+            };
+        }
+
+        function actualizarStats() {
+            const totales = calcularTotales();
+            
+            document.getElementById('stat-emma').textContent = '$' + formatearNumero(totales.emmaDebe);
+            document.getElementById('stat-emma-pagado').textContent = '$' + formatearNumero(totales.emmaPagado);
+            document.getElementById('stat-pablo').textContent = '$' + formatearNumero(totales.pabloDebe);
+            document.getElementById('stat-pablo-pagado').textContent = '$' + formatearNumero(totales.pabloPagado);
+            
+            let detalleEmma = '';
+            estado.tractoristas.forEach(t => {
+                const info = calcularPorTractorista(t);
+                if (info.emmaDebe > 0) {
+                    detalleEmma += `• ${t}: $${formatearNumero(info.emmaDebe)}<br>`;
+                }
+            });
+            document.getElementById('stat-emma-detalle').innerHTML = detalleEmma || 'Sin deudas';
+            
+            let detallePablo = '';
+            estado.tractoristas.forEach(t => {
+                const info = calcularPorTractorista(t);
+                if (info.pabloDebe > 0) {
+                    detallePablo += `• ${t}: $${formatearNumero(info.pabloDebe)}<br>`;
+                }
+            });
+            document.getElementById('stat-pablo-detalle').innerHTML = detallePablo || 'Sin deudas';
+        }
+
+        function renderizar() {
+            const contenedor = document.getElementById('tab-content');
+            
+            if (tabActual === 'trabajo') {
+                contenedor.innerHTML = `
+                    <h2>Registro de Trabajos</h2>
+                    
+                    <div class="card" style="background: #fff3e0; margin-bottom: 20px;">
+                        <h3 style="color: #e65100;">Calculadora de Hectáreas</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 15px; align-items: end;">
+                            <div class="form-group">
+                                <label>Largo (metros)</label>
+                                <input type="number" id="calc-largo" step="0.01" placeholder="Ej: 500">
+                            </div>
+                            <div class="form-group">
+                                <label>Ancho (metros)</label>
+                                <input type="number" id="calc-ancho" step="0.01" placeholder="Ej: 400">
+                            </div>
+                            <div id="calc-resultado" style="font-size: 18px; font-weight: bold; color: #2e7d32;"></div>
+                            <button class="btn-success" onclick="calcularHectareas()">Calcular</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Nuevo Trabajo</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Fecha</label>
+                                <input type="date" id="t-fecha" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label>Tractorista</label>
+                                <select id="t-tractorista">
+                                    ${estado.tractoristas.map(t => `<option>${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Lote</label>
+                                <select id="t-lote">
+                                    ${estado.lotes.map(l => `<option value="${l.id}">${l.nombre}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Actividad</label>
+                                <select id="t-actividad" onchange="actualizarPrecioActividad()">
+                                    ${estado.actividades.map(a => `<option>${a.nombre}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Cantidad</label>
+                                <input type="number" id="t-cantidad" step="0.01" required min="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Precio</label>
+                                <input type="number" id="t-precio" step="0.01" value="${estado.actividades[0].precio}" required min="0">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Notas (opcional)</label>
+                            <textarea id="t-notas" rows="2" placeholder="Agregar detalles o comentarios..."></textarea>
+                        </div>
+                        <button class="btn-success" onclick="agregarTrabajo()">➕ Registrar Trabajo</button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tractorista</th>
+                                <th>Lote</th>
+                                <th>Actividad</th>
+                                <th>Cantidad</th>
+                                <th>Total</th>
+                                <th>Notas</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${estado.trabajos.map(t => `
+                                <tr>
+                                    <td>${formatearFecha(t.fecha)}</td>
+                                    <td>${t.tractorista}</td>
+                                    <td>${t.lote}</td>
+                                    <td>${t.actividad}</td>
+                                    <td>${t.actividad === 'Otra actividad' ? '-' : t.cantidad}</td>
+                                    <td>$${formatearNumero(t.actividad === 'Otra actividad' ? t.precio : (t.cantidad * t.precio))}</td>
+                                    <td style="font-size: 12px; color: #666;">${t.notas || '-'}</td>
+                                    <td><button class="btn-danger btn-eliminar" data-tipo="trabajo" data-id="${t.id}">🗑️</button></td>
+                                </tr>
+                            `).join('') || '<tr><td colspan="8" style="text-align:center;">No hay trabajos</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tabActual === 'config') {
+                contenedor.innerHTML = `
+                    <h2>Lotes & Configuración</h2>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h3>Lotes</h3>
+                            <div class="form-section">
+                                <h4>Agregar Lote</h4>
+                                <div class="form-group">
+                                    <label>Nombre</label>
+                                    <input type="text" id="l-nombre">
+                                </div>
+                                <div class="form-group">
+                                    <label>Largo (m)</label>
+                                    <input type="number" id="l-largo" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label>Ancho (m)</label>
+                                    <input type="number" id="l-ancho" step="0.01">
+                                </div>
+                                <button class="btn-success" onclick="agregarLote()">➕ Agregar</button>
+                            </div>
+                            
+                            ${estado.lotes.map(l => `
+                                <div class="card">
+                                    <h4>${l.nombre}</h4>
+                                    <p>📏 ${l.largo}m x ${l.ancho}m = ${calcularHa(l.largo, l.ancho)} ha</p>
+                                    <button class="btn-danger btn-eliminar" data-tipo="lote" data-id="${l.id}">🗑️ Eliminar</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div>
+                            <h3>Tractoristas</h3>
+                            <div class="form-section">
+                                <h4>Agregar Tractorista</h4>
+                                <div class="form-group">
+                                    <label>Nombre</label>
+                                    <input type="text" id="trac-nombre">
+                                </div>
+                                <button class="btn-success" onclick="agregarTractorista()">➕ Agregar</button>
+                            </div>
+                            
+                            ${estado.tractoristas.map(t => `
+                                <div class="card">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span>${t}</span>
+                                        <button class="btn-danger btn-eliminar" data-tipo="tractorista" data-nombre="${t}">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div>
+                            <h3>Precios Actividades</h3>
+                            <div class="form-section">
+                                <h4>Configurar Precios</h4>
+                                ${estado.actividades.map((a, idx) => `
+                                    <div class="card" style="background: #f5f5f5;">
+                                        <div style="margin-bottom: 10px;">
+                                            <strong>${a.nombre}</strong>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Precio por ${a.nombre === 'Rollos' ? 'unidad' : 'hectárea'}</label>
+                                            <input 
+                                                type="number" 
+                                                id="precio-${idx}" 
+                                                value="${a.precio}" 
+                                                step="0.01"
+                                                onchange="actualizarPrecio(${idx}, this.value)"
+                                            >
+                                        </div>
+                                        <div style="color: #2e7d32; font-weight: bold;">
+                                            $${formatearNumero(a.precio)}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tabActual === 'pagos') {
+                contenedor.innerHTML = `
+                    <h2>Pagos a Tractoristas</h2>
+                    
+                    <div class="form-section">
+                        <h3>Registrar Pago</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Fecha</label>
+                                <input type="date" id="p-fecha" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label>Tractorista</label>
+                                <select id="p-tractorista">
+                                    ${estado.tractoristas.map(t => `<option>${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Quien paga</label>
+                                <select id="p-pagador">
+                                    <option>Emma</option>
+                                    <option>Pablo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monto</label>
+                                <input type="number" id="p-monto" step="0.01" required min="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Concepto (opcional)</label>
+                            <textarea id="p-concepto" rows="2" placeholder="Detalle del pago..."></textarea>
+                        </div>
+                        <button class="btn-success" onclick="agregarPago()">💰 Registrar Pago</button>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Historial de Pagos</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tractorista</th>
+                                <th>Pagador</th>
+                                <th>Monto</th>
+                                <th>Concepto</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${estado.pagosTractoristas.map(p => `
+                                <tr>
+                                    <td>${formatearFecha(p.fecha)}</td>
+                                    <td>${p.tractorista}</td>
+                                    <td><span style="color: ${p.pagador === 'Emma' ? '#ba68c8' : '#64b5f6'}; font-weight: bold;">${p.pagador}</span></td>
+                                    <td><span style="color: ${p.pagador === 'Emma' ? '#64b5f6' : '#ba68c8'}; font-weight: bold;">${p.pagador === 'Emma' ? 'Pablo' : 'Emma'}</span></td>
+                                    <td>$${formatearNumero(p.monto)}</td>
+                                    <td style="font-size: 12px; color: #666;">${p.concepto || '-'}</td>
+                                    <td><button class="btn-danger btn-eliminar" data-tipo="pago" data-id="${p.id}">🗑️</button></td>
+                                </tr>
+                            `).join('') || '<tr><td colspan="6" style="text-align:center;">No hay pagos registrados</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tabActual === 'resumen-general') {
+                const totales = calcularTotales();
+                const resumen = calcularResumenGeneral();
+                
+                contenedor.innerHTML = `
+                    <h2 style="color: #2e7d32; margin-bottom: 25px;">Resumen de Pagos (50/50)</h2>
+                    
+                    <!-- ARRIBA: Cards Emma y Pablo -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;">
+                        <div style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); padding: 30px; border-radius: 15px; border: 2px solid #ba68c8;">
+                            <h3 style="color: #6a1b9a; margin-bottom: 20px; font-size: 24px;">👨‍🌾 EMMA</h3>
+                            <div style="margin-bottom: 15px;">
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Total a pagar (50%)</div>
+                                <div style="font-size: 32px; font-weight: bold; color: #6a1b9a;">$${formatearNumero(totales.total / 2)}</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Ya pagado</div>
+                                <div style="font-size: 24px; font-weight: bold; color: #4caf50;">- $${formatearNumero(totales.emmaPagado)}</div>
+                            </div>
+                            <hr style="border: none; border-top: 2px solid #ba68c8; margin: 20px 0;">
+                            <div>
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Saldo pendiente</div>
+                                <div style="font-size: 36px; font-weight: bold; color: ${totales.emmaDebe > 0 ? '#d32f2f' : '#4caf50'};">$${formatearNumero(totales.emmaDebe)}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 30px; border-radius: 15px; border: 2px solid #64b5f6;">
+                            <h3 style="color: #1565c0; margin-bottom: 20px; font-size: 24px;">👨‍🌾 PABLO</h3>
+                            <div style="margin-bottom: 15px;">
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Total a pagar (50%)</div>
+                                <div style="font-size: 32px; font-weight: bold; color: #1565c0;">$${formatearNumero(totales.total / 2)}</div>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Ya pagado</div>
+                                <div style="font-size: 24px; font-weight: bold; color: #4caf50;">- $${formatearNumero(totales.pabloPagado)}</div>
+                            </div>
+                            <hr style="border: none; border-top: 2px solid #64b5f6; margin: 20px 0;">
+                            <div>
+                                <div style="color: #666; font-size: 14px; margin-bottom: 5px;">Saldo pendiente</div>
+                                <div style="font-size: 36px; font-weight: bold; color: ${totales.pabloDebe > 0 ? '#d32f2f' : '#4caf50'};">$${formatearNumero(totales.pabloDebe)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- MEDIO: Detalle por tractorista -->
+                    <h2 style="color: #2e7d32; margin-bottom: 25px; margin-top: 40px;">Detalle por Tractorista</h2>
+                    
+                    ${estado.tractoristas.map(tractorista => {
+                        const info = calcularPorTractorista(tractorista);
+                        const trabajosDelTractorista = estado.trabajos.filter(t => t.tractorista === tractorista);
+                        
+                        return `
+                            <div style="background: #e3f2fd; padding: 25px; border-radius: 15px; margin-bottom: 25px;">
+                                <h3 style="color: #1565c0; margin-bottom: 20px; font-size: 22px;">${tractorista}</h3>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 25px; text-align: center;">
+                                    <div>
+                                        <div style="color: #666; font-size: 13px; margin-bottom: 5px;">Trabajado</div>
+                                        <div style="font-size: 28px; font-weight: bold; color: #1565c0;">$${formatearNumero(info.trabajado)}</div>
+                                    </div>
+                                    <div>
+                                        <div style="color: #666; font-size: 13px; margin-bottom: 5px;">Pagado</div>
+                                        <div style="font-size: 28px; font-weight: bold; color: #4caf50;">$${formatearNumero(info.pagado)}</div>
+                                    </div>
+                                    <div>
+                                        <div style="color: #666; font-size: 13px; margin-bottom: 5px;">Pendiente</div>
+                                        <div style="font-size: 28px; font-weight: bold; color: ${info.pendiente > 0 ? '#f44336' : (info.pendiente < 0 ? '#ff9800' : '#4caf50')};">$${formatearNumero(info.pendiente)}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="background: white; padding: 20px; border-radius: 10px;">
+                                    <h4 style="margin-bottom: 15px; color: #333;">Trabajos realizados:</h4>
+                                    ${trabajosDelTractorista.length > 0 ? trabajosDelTractorista.map(t => {
+                                        const monto = t.actividad === 'Otra actividad' ? t.precio : (t.cantidad * t.precio);
+                                        return `
+                                            <div style="padding: 10px 0; border-bottom: 1px solid #e0e0e0;">
+                                                ${formatearFecha(t.fecha)} - ${t.lote} - ${t.actividad} - ${t.actividad === 'Otra actividad' ? '-' : t.cantidad + (t.actividad === 'Rollos' ? ' rollos' : ' ha')} = $${formatearNumero(monto)}
+                                            </div>
+                                        `;
+                                    }).join('') : '<div style="color: #999; padding: 10px 0;">Sin trabajos registrados</div>'}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                    
+                    <!-- ABAJO: Totales generales -->
+                    <h2 style="color: #2e7d32; margin-bottom: 25px; margin-top: 40px;">Totales Generales</h2>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                        <div style="background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">Hectáreas Trabajadas</div>
+                            <div style="font-size: 36px; font-weight: bold;">${resumen.totalHectareas}</div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">Rollos Realizados</div>
+                            <div style="font-size: 36px; font-weight: bold;">${resumen.totalRollos}</div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #ba68c8 0%, #ab47bc 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">Total Trabajado</div>
+                            <div style="font-size: 36px; font-weight: bold;">$${formatearNumero(resumen.totalDinero)}</div>
+                        </div>
+                        
+                        <div style="background: linear-gradient(135deg, #4db6ac 0%, #26a69a 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 5px;">Total Pagado</div>
+                            <div style="font-size: 36px; font-weight: bold;">$${formatearNumero(resumen.totalPagado)}</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; margin-bottom: 15px;">Detalle por Actividad</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Actividad</th>
+                                <th>Cantidad</th>
+                                <th>Monto Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(resumen.porActividad).map(([actividad, datos]) => `
+                                <tr>
+                                    <td><strong>${actividad}</strong></td>
+                                    <td>${actividad === 'Otra actividad' ? '-' : datos.cantidad}</td>
+                                    <td>$${formatearNumero(datos.monto)}</td>
+                                </tr>
+                            `).join('')}
+                            <tr style="background: #f5f5f5; font-weight: bold;">
+                                <td>TOTAL</td>
+                                <td>-</td>
+                                <td>$${formatearNumero(resumen.totalDinero)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            } else if (tabActual === 'gastos') {
+                const totalGastos = estado.gastosGenerales.reduce((s, g) => s + (isNaN(g.monto) ? 0 : g.monto), 0);
+                contenedor.innerHTML = `
+                    <h2>Gastos Generales</h2>
+                    
+                    <div class="form-section">
+                        <h3>Registrar Gasto</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Fecha</label>
+                                <input type="date" id="g-fecha" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label>Concepto</label>
+                                <input type="text" id="g-concepto" placeholder="Ej: Combustible, Repuestos...">
+                            </div>
+                            <div class="form-group">
+                                <label>Quien paga</label>
+                                <select id="g-pagador">
+                                    <option>Emma</option>
+                                    <option>Pablo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monto</label>
+                                <input type="number" id="g-monto" step="0.01" required min="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Detalle (opcional)</label>
+                            <textarea id="g-detalle" rows="2" placeholder="Descripción del gasto..."></textarea>
+                        </div>
+                        <button class="btn-success" onclick="agregarGasto()">💸 Registrar Gasto</button>
+                    </div>
+                    
+                    <div class="card" style="background: #ffebee; margin: 20px 0;">
+                        <h3 style="color: #c62828;">💰 Total Gastos: $${formatearNumero(totalGastos)}</h3>
+                    </div>
+                    
+                    <h3>Historial de Gastos</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Concepto</th>
+                                <th>Pagador</th>
+                                <th>Monto</th>
+                                <th>Detalle</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${estado.gastosGenerales.map(g => `
+                                <tr>
+                                    <td>${formatearFecha(g.fecha)}</td>
+                                    <td><strong>${g.concepto}</strong></td>
+                                    <td><span style="color: ${g.pagador === 'Emma' ? '#ba68c8' : '#64b5f6'}; font-weight: bold;">${g.pagador}</span></td>
+                                    <td>$${formatearNumero(g.monto)}</td>
+                                    <td style="font-size: 12px; color: #666;">${g.detalle || '-'}</td>
+                                    <td><button class="btn-danger btn-eliminar" data-tipo="gasto" data-id="${g.id}">🗑️</button></td>
+                                </tr>
+                            `).join('') || '<tr><td colspan="6" style="text-align:center;">No hay gastos registrados</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tabActual === 'balance') {
+                const balanceCompleto = calcularBalanceCompleto();
+                contenedor.innerHTML = `
+                    <h2>Balance Emma-Pablo</h2>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                        <div class="card" style="background: linear-gradient(135deg, #ce93d8 0%, #ba68c8 100%); color: white;">
+                            <h3>👩 EMMA</h3>
+                            <div style="margin: 20px 0;">
+                                <div style="margin-bottom: 10px;">Pagó a tractoristas: <strong>$${formatearNumero(balanceCompleto.emma.pagosTractoristas)}</strong></div>
+                                <div style="margin-bottom: 10px;">Gastos generales: <strong>$${formatearNumero(balanceCompleto.emma.gastos)}</strong></div>
+                                <div style="margin-bottom: 10px;">Debe pagar: <strong>$${formatearNumero(balanceCompleto.emma.debePagar)}</strong></div>
+                                <hr style="margin: 15px 0; border-color: rgba(255,255,255,0.3);">
+                                <div style="font-size: 20px;"><strong>Total gastado: $${formatearNumero(balanceCompleto.emma.totalGastado)}</strong></div>
+                            </div>
+                        </div>
+                        
+                        <div class="card" style="background: linear-gradient(135deg, #90caf9 0%, #64b5f6 100%); color: white;">
+                            <h3>👨 PABLO</h3>
+                            <div style="margin: 20px 0;">
+                                <div style="margin-bottom: 10px;">Pagó a tractoristas: <strong>$${formatearNumero(balanceCompleto.pablo.pagosTractoristas)}</strong></div>
+                                <div style="margin-bottom: 10px;">Gastos generales: <strong>$${formatearNumero(balanceCompleto.pablo.gastos)}</strong></div>
+                                <div style="margin-bottom: 10px;">Debe pagar: <strong>$${formatearNumero(balanceCompleto.pablo.debePagar)}</strong></div>
+                                <hr style="margin: 15px 0; border-color: rgba(255,255,255,0.3);">
+                                <div style="font-size: 20px;"><strong>Total gastado: $${formatearNumero(balanceCompleto.pablo.totalGastado)}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="background: ${balanceCompleto.diferencia === 0 ? '#e8f5e9' : '#fff3e0'}; border: 2px solid ${balanceCompleto.diferencia === 0 ? '#4caf50' : '#ff9800'};">
+                        <h3 style="color: ${balanceCompleto.diferencia === 0 ? '#2e7d32' : '#e65100'};">
+                            ⚖️ Estado del Balance
+                        </h3>
+                        <div style="font-size: 24px; margin: 15px 0;">
+                            ${balanceCompleto.diferencia === 0 ? '✅ Están equilibrados' : 
+                              balanceCompleto.diferencia > 0 ? 
+                              `👨‍🌾 Pablo debe pagarle a Emma: <strong>$${formatearNumero(balanceCompleto.montoParaEquilibrar)}</strong>` :
+                              `👨‍🌾 Emma debe pagarle a Pablo: <strong>$${formatearNumero(balanceCompleto.montoParaEquilibrar)}</strong>`
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="form-section" style="margin-top: 30px;">
+                        <h3>Registrar Pago entre Emma y Pablo</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Fecha</label>
+                                <input type="date" id="b-fecha" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
+                            <div class="form-group">
+                                <label>Quien paga</label>
+                                <select id="b-pagador">
+                                    <option>Emma</option>
+                                    <option>Pablo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Monto</label>
+                                <input type="number" id="b-monto" step="0.01" required min="0.01">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Concepto (opcional)</label>
+                            <textarea id="b-concepto" rows="2" placeholder="Detalle del pago..."></textarea>
+                        </div>
+                        <button class="btn-success" onclick="agregarPagoBalance()">💰 Registrar Pago</button>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Historial de Pagos Emma-Pablo</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Quien pagó</th>
+                                <th>A quien</th>
+                                <th>Monto</th>
+                                <th>Concepto</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${estado.pagosEntreEmmaYPablo.map(p => `
+                                <tr>
+                                    <td>${formatearFecha(p.fecha)}</td>
+                                    <td><span style="color: ${p.pagador === 'Emma' ? '#ba68c8' : '#64b5f6'}; font-weight: bold;">${p.pagador}</span></td>
+                                    <td><span style="color: ${p.pagador === 'Emma' ? '#64b5f6' : '#ba68c8'}; font-weight: bold;">${p.pagador === 'Emma' ? 'Pablo' : 'Emma'}</span></td>
+                                    <td>$${formatearNumero(p.monto)}</td>
+                                    <td style="font-size: 12px; color: #666;">${p.concepto || '-'}</td>
+                                    <td><button class="btn-danger btn-eliminar" data-tipo="pago-balance" data-id="${p.id}">🗑️</button></td>
+                                </tr>
+                            `).join('') || '<tr><td colspan="6" style="text-align:center;">No hay pagos registrados</td></tr>'}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tabActual === 'dashboard') {
+                const resumen = calcularResumenGeneral();
+                const totales = calcularTotales();
+                contenedor.innerHTML = `
+                    <h2>Dashboard General</h2>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                        <div class="card" style="background: linear-gradient(135deg, #81c784 0%, #66bb6a 100%); color: white; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9;">Tractoristas</div>
+                            <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">${estado.tractoristas.length}</div>
+                        </div>
+                        <div class="card" style="background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%); color: white; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9;">Trabajos</div>
+                            <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">${estado.trabajos.length}</div>
+                        </div>
+                        <div class="card" style="background: linear-gradient(135deg, #ba68c8 0%, #ab47bc 100%); color: white; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9;">Hectáreas</div>
+                            <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">${resumen.totalHectareas}</div>
+                        </div>
+                        <div class="card" style="background: linear-gradient(135deg, #4db6ac 0%, #26a69a 100%); color: white; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9;">Rollos</div>
+                            <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">${resumen.totalRollos}</div>
+                        </div>
+                        <div class="card" style="background: linear-gradient(135deg, #ff8a65 0%, #ff7043 100%); color: white; text-align: center;">
+                            <div style="font-size: 14px; opacity: 0.9;">Lotes</div>
+                            <div style="font-size: 42px; font-weight: bold; margin: 10px 0;">${estado.lotes.length}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                        <div class="card">
+                            <h3>Trabajos por Tractorista</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tractorista</th>
+                                        <th>Trabajos</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${estado.tractoristas.map(t => {
+                                        const info = calcularPorTractorista(t);
+                                        const cantTrabajos = estado.trabajos.filter(tr => tr.tractorista === t).length;
+                                        return `
+                                            <tr>
+                                                <td><strong>${t}</strong></td>
+                                                <td>${cantTrabajos}</td>
+                                                <td>$${formatearNumero(info.trabajado)}</td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>Actividades Realizadas</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Actividad</th>
+                                        <th>Cantidad</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${Object.entries(resumen.porActividad).map(([actividad, datos]) => `
+                                        <tr>
+                                            <td><strong>${actividad}</strong></td>
+                                            <td>${actividad === 'Otra actividad' ? '-' : datos.cantidad}</td>
+                                            <td>$${formatearNumero(datos.monto)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Últimos 10 Trabajos</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Tractorista</th>
+                                    <th>Actividad</th>
+                                    <th>Lote</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${estado.trabajos.slice(-10).reverse().map(t => `
+                                    <tr>
+                                        <td>${formatearFecha(t.fecha)}</td>
+                                        <td>${t.tractorista}</td>
+                                        <td>${t.actividad}</td>
+                                        <td>${t.lote}</td>
+                                        <td>$${formatearNumero(t.actividad === 'Otra actividad' ? t.precio : (t.cantidad * t.precio))}</td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="5" style="text-align:center;">No hay trabajos</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                contenedor.innerHTML = '<h2>Pestaña en desarrollo...</h2>';
+            }
+            
+            actualizarStats();
+            
+            // Agregar event listeners a botones de eliminar
+            setTimeout(() => {
+                document.querySelectorAll('.btn-eliminar').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const tipo = this.getAttribute('data-tipo');
+                        const id = this.getAttribute('data-id');
+                        const nombre = this.getAttribute('data-nombre');
+                        
+                        switch(tipo) {
+                            case 'trabajo':
+                                eliminarTrabajo(parseInt(id));
+                                break;
+                            case 'pago':
+                                eliminarPago(parseInt(id));
+                                break;
+                            case 'gasto':
+                                eliminarGasto(parseInt(id));
+                                break;
+                            case 'pago-balance':
+                                eliminarPagoBalance(parseInt(id));
+                                break;
+                            case 'lote':
+                                eliminarLote(parseInt(id));
+                                break;
+                            case 'tractorista':
+                                eliminarTractorista(nombre);
+                                break;
+                        }
+                    });
+                });
+            }, 100);
+            
+            // Agregar handlers para Enter en formularios
+            if (tabActual === 'trabajo') {
+                const inputs = document.querySelectorAll('#t-fecha, #t-tractorista, #t-lote, #t-actividad, #t-cantidad, #t-precio, #t-notas');
+                inputs.forEach(input => {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarTrabajo();
+                        }
+                    });
+                });
+            } else if (tabActual === 'pagos') {
+                const inputs = document.querySelectorAll('#p-fecha, #p-tractorista, #p-pagador, #p-monto, #p-concepto');
+                inputs.forEach(input => {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarPago();
+                        }
+                    });
+                });
+            } else if (tabActual === 'gastos') {
+                const inputs = document.querySelectorAll('#g-fecha, #g-concepto, #g-pagador, #g-monto, #g-detalle');
+                inputs.forEach(input => {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarGasto();
+                        }
+                    });
+                });
+            } else if (tabActual === 'balance') {
+                const inputs = document.querySelectorAll('#b-fecha, #b-pagador, #b-monto, #b-concepto');
+                inputs.forEach(input => {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarPagoBalance();
+                        }
+                    });
+                });
+            } else if (tabActual === 'config') {
+                const loteInputs = document.querySelectorAll('#l-nombre, #l-largo, #l-ancho');
+                loteInputs.forEach(input => {
+                    input.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarLote();
+                        }
+                    });
+                });
+                
+                const tracInput = document.getElementById('trac-nombre');
+                if (tracInput) {
+                    tracInput.addEventListener('keypress', function(e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            agregarTractorista();
+                        }
+                    });
+                }
+            }
+        }
+
+        function agregarTrabajo() {
+            const loteId = parseInt(document.getElementById('t-lote').value);
+            const lote = estado.lotes.find(l => l.id === loteId);
+            
+            // Validar inputs
+            const cantidad = parseFloat(document.getElementById('t-cantidad').value);
+            const precio = parseFloat(document.getElementById('t-precio').value);
+            
+            if (isNaN(cantidad) || cantidad <= 0) {
+                alert('⚠️ Por favor ingrese una cantidad válida');
+                return;
+            }
+            
+            if (isNaN(precio) || precio < 0) {
+                alert('⚠️ Por favor ingrese un precio válido');
+                return;
+            }
+            
+            const trabajo = {
+                id: Date.now(),
+                fecha: document.getElementById('t-fecha').value,
+                tractorista: document.getElementById('t-tractorista').value,
+                lote: lote.nombre,
+                actividad: document.getElementById('t-actividad').value,
+                cantidad: cantidad,
+                precio: precio,
+                notas: document.getElementById('t-notas').value.trim()
+            };
+            
+            estado.trabajos.push(trabajo);
+            guardar();
+            
+            // Limpiar el campo de notas después de guardar
+            document.getElementById('t-notas').value = '';
+            
+            renderizar();
+            // Trabajo registrado
+        }
+
+        function eliminarTrabajo(id) {
+            if (confirm('¿Eliminar?')) {
+                estado.trabajos = estado.trabajos.filter(t => t.id !== id);
+                guardar();
+                renderizar();
+            }
+        }
+
+        function agregarLote() {
+            const lote = {
+                id: Date.now(),
+                nombre: document.getElementById('l-nombre').value,
+                largo: parseFloat(document.getElementById('l-largo').value),
+                ancho: parseFloat(document.getElementById('l-ancho').value)
+            };
+            
+            estado.lotes.push(lote);
+            guardar();
+            renderizar();
+            // Lote agregado
+        }
+
+        function eliminarLote(id) {
+            if (confirm('¿Eliminar lote?')) {
+                estado.lotes = estado.lotes.filter(l => l.id !== id);
+                guardar();
+                renderizar();
+            }
+        }
+
+        function agregarTractorista() {
+            const nombre = document.getElementById('trac-nombre').value.trim();
+            if (nombre && !estado.tractoristas.includes(nombre)) {
+                estado.tractoristas.push(nombre);
+                guardar();
+                renderizar();
+                // Tractorista agregado
+            }
+        }
+
+        function eliminarTractorista(nombre) {
+            if (confirm('¿Eliminar tractorista?')) {
+                estado.tractoristas = estado.tractoristas.filter(t => t !== nombre);
+                guardar();
+                renderizar();
+            }
+        }
+
+        function actualizarPrecio(idx, precio) {
+            estado.actividades[idx].precio = parseFloat(precio) || 0;
+            guardar();
+            renderizar();
+        }
+
+        function actualizarPrecioActividad() {
+            const actividad = document.getElementById('t-actividad').value;
+            const cantidadInput = document.getElementById('t-cantidad');
+            const precioInput = document.getElementById('t-precio');
+            const act = estado.actividades.find(a => a.nombre === actividad);
+            
+            if (actividad === 'Otra actividad') {
+                // Para "Otra actividad": cantidad siempre 1 y deshabilitada
+                cantidadInput.value = 1;
+                cantidadInput.disabled = true;
+                precioInput.value = 0;
+                precioInput.placeholder = 'Ingrese el monto total';
+            } else {
+                // Para otras actividades: habilitar cantidad y usar precio normal
+                cantidadInput.disabled = false;
+                cantidadInput.placeholder = '';
+                if (act) {
+                    precioInput.value = act.precio;
+                }
+            }
+        }
+
+        function calcularHectareas() {
+            const largo = parseFloat(document.getElementById('calc-largo').value);
+            const ancho = parseFloat(document.getElementById('calc-ancho').value);
+            
+            if (largo && ancho) {
+                const ha = calcularHa(largo, ancho);
+                document.getElementById('calc-resultado').innerHTML = `🌾 ${ha} hectáreas`;
+            } else {
+                document.getElementById('calc-resultado').innerHTML = '⚠️ Ingrese valores';
+            }
+        }
+
+        // ===== FUNCIONES PARA PAGOS A TRACTORISTAS =====
+        function agregarPago() {
+            const monto = parseFloat(document.getElementById('p-monto').value);
+            
+            if (isNaN(monto) || monto <= 0) {
+                alert('⚠️ Por favor ingrese un monto válido');
+                return;
+            }
+            
+            const pago = {
+                id: Date.now(),
+                fecha: document.getElementById('p-fecha').value,
+                tractorista: document.getElementById('p-tractorista').value,
+                pagador: document.getElementById('p-pagador').value,
+                monto: monto,
+                concepto: document.getElementById('p-concepto').value.trim()
+            };
+            
+            estado.pagosTractoristas.push(pago);
+            guardar();
+            document.getElementById('p-concepto').value = '';
+            renderizar();
+            // Pago registrado
+        }
+
+        function eliminarPago(id) {
+            if (confirm('¿Eliminar pago?')) {
+                estado.pagosTractoristas = estado.pagosTractoristas.filter(p => p.id !== id);
+                guardar();
+                renderizar();
+            }
+        }
+
+        // ===== FUNCIONES PARA RESUMEN =====
+        function calcularResumenGeneral() {
+            const porActividad = {};
+            let totalHectareas = 0;
+            let totalRollos = 0;
+            let totalDinero = 0;
+            
+            // Inicializar actividades
+            estado.actividades.forEach(act => {
+                porActividad[act.nombre] = { cantidad: 0, monto: 0 };
+            });
+            
+            // Calcular por trabajo
+            estado.trabajos.forEach(t => {
+                const cantidad = isNaN(t.cantidad) ? 0 : t.cantidad;
+                const precio = isNaN(t.precio) ? 0 : t.precio;
+                const monto = t.actividad === 'Otra actividad' ? precio : (cantidad * precio);
+                
+                if (!porActividad[t.actividad]) {
+                    porActividad[t.actividad] = { cantidad: 0, monto: 0 };
+                }
+                
+                // Solo sumar cantidades si NO es "Otra actividad"
+                if (t.actividad !== 'Otra actividad') {
+                    porActividad[t.actividad].cantidad += cantidad;
+                    
+                    // Sumar hectáreas solo para actividades que no sean Rollos
+                    if (t.actividad !== 'Rollos') {
+                        totalHectareas += cantidad;
+                    }
+                    
+                    // Sumar rollos solo para la actividad Rollos
+                    if (t.actividad === 'Rollos') {
+                        totalRollos += cantidad;
+                    }
+                }
+                
+                porActividad[t.actividad].monto += monto;
+                totalDinero += monto;
+            });
+            
+            const totales = calcularTotales();
+            
+            return {
+                porActividad,
+                totalHectareas: totalHectareas.toFixed(2),
+                totalRollos: Math.round(totalRollos),
+                totalDinero,
+                totalPagado: totales.emmaPagado + totales.pabloPagado
+            };
+        }
+
+        // ===== FUNCIONES PARA GASTOS =====
+        function agregarGasto() {
+            const monto = parseFloat(document.getElementById('g-monto').value);
+            const concepto = document.getElementById('g-concepto').value.trim();
+            
+            if (!concepto) {
+                alert('⚠️ Por favor ingrese un concepto');
+                return;
+            }
+            
+            if (isNaN(monto) || monto <= 0) {
+                alert('⚠️ Por favor ingrese un monto válido');
+                return;
+            }
+            
+            const gasto = {
+                id: Date.now(),
+                fecha: document.getElementById('g-fecha').value,
+                concepto: concepto,
+                pagador: document.getElementById('g-pagador').value,
+                monto: monto,
+                detalle: document.getElementById('g-detalle').value.trim()
+            };
+            
+            estado.gastosGenerales.push(gasto);
+            guardar();
+            document.getElementById('g-concepto').value = '';
+            document.getElementById('g-detalle').value = '';
+            document.getElementById('g-monto').value = '';
+            renderizar();
+            // Gasto registrado
+        }
+
+        function eliminarGasto(id) {
+            if (confirm('¿Eliminar gasto?')) {
+                estado.gastosGenerales = estado.gastosGenerales.filter(g => g.id !== id);
+                guardar();
+                renderizar();
+            }
+        }
+
+        // ===== FUNCIONES PARA BALANCE EMMA-PABLO =====
+        function calcularBalanceCompleto() {
+            const totales = calcularTotales();
+            
+            // Calcular gastos generales
+            const gastosEmma = estado.gastosGenerales.filter(g => g.pagador === 'Emma').reduce((s, g) => s + (isNaN(g.monto) ? 0 : g.monto), 0);
+            const gastosPablo = estado.gastosGenerales.filter(g => g.pagador === 'Pablo').reduce((s, g) => s + (isNaN(g.monto) ? 0 : g.monto), 0);
+            
+            // Calcular pagos entre Emma y Pablo
+            const pagosEmmaAPablo = estado.pagosEntreEmmaYPablo.filter(p => p.pagador === 'Emma').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            const pagosPabloAEmma = estado.pagosEntreEmmaYPablo.filter(p => p.pagador === 'Pablo').reduce((s, p) => s + (isNaN(p.monto) ? 0 : p.monto), 0);
+            
+            // Total que gastó cada uno (sin contar pagos entre ellos)
+            const totalGastadoEmma = totales.emmaPagado + gastosEmma;
+            const totalGastadoPablo = totales.pabloPagado + gastosPablo;
+            
+            // Diferencia de gastos
+            const diferenciaGastos = totalGastadoEmma - totalGastadoPablo;
+            
+            // Monto que uno debe pagarle al otro para equilibrar 50/50
+            // Si positivo: Pablo debe a Emma
+            // Si negativo: Emma debe a Pablo
+            const debeEquilibrar = diferenciaGastos / 2;
+            
+            // Saldo neto de pagos entre ellos
+            const saldoPagos = pagosPabloAEmma - pagosEmmaAPablo;
+            
+            // Diferencia final (cuánto falta para estar equilibrados)
+            const diferenciaFinal = debeEquilibrar - saldoPagos;
+            
+            return {
+                emma: {
+                    pagosTractoristas: totales.emmaPagado,
+                    gastos: gastosEmma,
+                    debePagar: totales.emmaDebe,
+                    totalGastado: totalGastadoEmma
+                },
+                pablo: {
+                    pagosTractoristas: totales.pabloPagado,
+                    gastos: gastosPablo,
+                    debePagar: totales.pabloDebe,
+                    totalGastado: totalGastadoPablo
+                },
+                diferencia: diferenciaFinal,
+                montoParaEquilibrar: Math.abs(diferenciaFinal),
+                pagosEmmaAPablo: pagosEmmaAPablo,
+                pagosPabloAEmma: pagosPabloAEmma
+            };
+        }
+
+
+        function agregarPagoBalance() {
+            const monto = parseFloat(document.getElementById('b-monto').value);
+            
+            if (isNaN(monto) || monto <= 0) {
+                alert('⚠️ Por favor ingrese un monto válido');
+                return;
+            }
+            
+            const pago = {
+                id: Date.now(),
+                fecha: document.getElementById('b-fecha').value,
+                pagador: document.getElementById('b-pagador').value,
+                monto: monto,
+                concepto: document.getElementById('b-concepto').value.trim()
+            };
+            
+            estado.pagosEntreEmmaYPablo.push(pago);
+            guardar();
+            document.getElementById('b-concepto').value = '';
+            document.getElementById('b-monto').value = '';
+            renderizar();
+            // Pago registrado
+        }
+
+        function eliminarPagoBalance(id) {
+            if (confirm('¿Eliminar pago?')) {
+                estado.pagosEntreEmmaYPablo = estado.pagosEntreEmmaYPablo.filter(p => p.id !== id);
+                guardar();
+                renderizar();
+            }
+        }
+
+
+
+        // ===== FUNCIÓN PARA EXPORTAR A EXCEL =====
+        function exportarATodo() {
+            if (!window.XLSX) {
+                alert('Error: No se pudo cargar la librería de Excel. Verifica tu conexión.');
+                return;
+            }
+            
+            // Crear un nuevo libro de Excel
+            const wb = XLSX.utils.book_new();
+            
+            // HOJA 1: TRABAJOS
+            const trabajosData = [
+                ['Fecha', 'Tractorista', 'Lote', 'Actividad', 'Cantidad', 'Precio Unitario', 'Total', 'Notas']
+            ];
+            
+            estado.trabajos.forEach(t => {
+                const cantidad = t.actividad === 'Otra actividad' ? '-' : t.cantidad;
+                const total = t.actividad === 'Otra actividad' ? t.precio : (t.cantidad * t.precio);
+                trabajosData.push([
+                    t.fecha,
+                    t.tractorista,
+                    t.lote,
+                    t.actividad,
+                    cantidad,
+                    t.precio,
+                    total,
+                    t.notas || ''
+                ]);
+            });
+            
+            const wsTrabajos = XLSX.utils.aoa_to_sheet(trabajosData);
+            XLSX.utils.book_append_sheet(wb, wsTrabajos, 'Trabajos');
+            
+            // HOJA 2: PAGOS TRACTORISTAS
+            const pagosData = [
+                ['Fecha', 'Tractorista', 'Quien Pagó', 'Monto', 'Concepto']
+            ];
+            
+            estado.pagosTractoristas.forEach(p => {
+                pagosData.push([
+                    p.fecha,
+                    p.tractorista,
+                    p.pagador,
+                    p.monto,
+                    p.concepto || ''
+                ]);
+            });
+            
+            const wsPagos = XLSX.utils.aoa_to_sheet(pagosData);
+            XLSX.utils.book_append_sheet(wb, wsPagos, 'Pagos Tractoristas');
+            
+            // HOJA 3: GASTOS GENERALES
+            const gastosData = [
+                ['Fecha', 'Concepto', 'Quien Pagó', 'Monto', 'Detalle']
+            ];
+            
+            estado.gastosGenerales.forEach(g => {
+                gastosData.push([
+                    g.fecha,
+                    g.concepto,
+                    g.pagador,
+                    g.monto,
+                    g.detalle || ''
+                ]);
+            });
+            
+            const wsGastos = XLSX.utils.aoa_to_sheet(gastosData);
+            XLSX.utils.book_append_sheet(wb, wsGastos, 'Gastos Generales');
+            
+            // HOJA 4: PAGOS EMMA-PABLO
+            const balanceData = [
+                ['Fecha', 'Quien Pagó', 'A Quien', 'Monto', 'Concepto']
+            ];
+            
+            estado.pagosEntreEmmaYPablo.forEach(p => {
+                const aQuien = p.pagador === 'Emma' ? 'Pablo' : 'Emma';
+                balanceData.push([
+                    p.fecha,
+                    p.pagador,
+                    aQuien,
+                    p.monto,
+                    p.concepto || ''
+                ]);
+            });
+            
+            const wsBalance = XLSX.utils.aoa_to_sheet(balanceData);
+            XLSX.utils.book_append_sheet(wb, wsBalance, 'Balance Emma-Pablo');
+            
+            // HOJA 5: RESUMEN
+            const totales = calcularTotales();
+            const resumen = calcularResumenGeneral();
+            const balanceCompleto = calcularBalanceCompleto();
+            
+            const resumenData = [
+                ['RESUMEN GENERAL'],
+                [''],
+                ['Total Trabajos Tractoristas:', totales.total],
+                ['Total Pagado a Tractoristas:', totales.emmaPagado + totales.pabloPagado],
+                ['Pendiente de Pagar:', totales.total - (totales.emmaPagado + totales.pabloPagado)],
+                [''],
+                ['Hectáreas Trabajadas:', resumen.totalHectareas],
+                ['Rollos Realizados:', resumen.totalRollos],
+                [''],
+                ['EMMA:'],
+                ['  Pagó a tractoristas:', totales.emmaPagado],
+                ['  Gastos generales:', balanceCompleto.emma.gastos],
+                ['  Total gastado:', balanceCompleto.emma.totalGastado],
+                ['  Debe pagar a tractoristas:', totales.emmaDebe],
+                [''],
+                ['PABLO:'],
+                ['  Pagó a tractoristas:', totales.pabloPagado],
+                ['  Gastos generales:', balanceCompleto.pablo.gastos],
+                ['  Total gastado:', balanceCompleto.pablo.totalGastado],
+                ['  Debe pagar a tractoristas:', totales.pabloDebe],
+                [''],
+                ['BALANCE EMMA-PABLO:'],
+                ['  Diferencia:', balanceCompleto.diferencia],
+                ['  Estado:', balanceCompleto.diferencia === 0 ? 'Equilibrados' : 
+                    balanceCompleto.diferencia > 0 ? 'Pablo debe a Emma' : 'Emma debe a Pablo'],
+                ['  Monto para equilibrar:', balanceCompleto.montoParaEquilibrar]
+            ];
+            
+            const wsResumen = XLSX.utils.aoa_to_sheet(resumenData);
+            XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen');
+            
+            // Generar el archivo
+            const fechaHoy = new Date().toISOString().split('T')[0];
+            const nombreArchivo = `MundoVerde_Backup_${fechaHoy}.xlsx`;
+            
+            XLSX.writeFile(wb, nombreArchivo);
+            
+            console.log('Archivo Excel exportado:', nombreArchivo);
+        }
+        window.onload = function() {
+            cargar();
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    tabActual = this.getAttribute('data-tab');
+                    renderizar();
+                });
+            });
+            
+            renderizar();
+        };
+    </script>
+
+    <script>
+        // Registrar Service Worker para funcionamiento offline
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript;base64,' + btoa(`
+                const CACHE_NAME = 'mundoverde-v1';
+                
+                self.addEventListener('install', (event) => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => {
+                            return cache.addAll(['/']);
+                        })
+                    );
+                });
+                
+                self.addEventListener('fetch', (event) => {
+                    event.respondWith(
+                        caches.match(event.request).then((response) => {
+                            return response || fetch(event.request);
+                        })
+                    );
+                });
+            `)).catch(err => {
+                // Service Worker no disponible, continuar normalmente
+                console.log('Service Worker no disponible');
+            });
+        }
+    </script>
+
+    <button class="btn-export" onclick="exportarATodo()" title="Exportar todo a Excel">
+        📥 Exportar Excel
+    </button>
+
+</body>
+</html>
